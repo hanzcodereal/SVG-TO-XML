@@ -506,6 +506,67 @@
     return out;
   }
 
+  function closeSub(sp) {
+    const segs = sp.filter((s) => s[0] !== "Z");
+    const start = [segs[0][1], segs[0][2]];
+    const last = segs[segs.length - 1];
+    const lx = last[last.length - 2];
+    const ly = last[last.length - 1];
+    if (segs.length > 1 && Math.hypot(lx - start[0], ly - start[1]) > 1e-9) segs.push(["L", start[0], start[1]]);
+    return segs;
+  }
+
+  function nodesOf(segs) {
+    return segs.map((s) => [s[s.length - 2], s[s.length - 1]]);
+  }
+
+  function boxArea(sp) {
+    const pts = nodesOf(closeSub(sp));
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    pts.forEach((q) => {
+      if (q[0] < x0) x0 = q[0];
+      if (q[0] > x1) x1 = q[0];
+      if (q[1] < y0) y0 = q[1];
+      if (q[1] > y1) y1 = q[1];
+    });
+    return (x1 - x0) * (y1 - y0);
+  }
+
+  function joinSubs(subs) {
+    const list = subs.slice().sort((a, b) => boxArea(b) - boxArea(a));
+    let res = closeSub(list[0]);
+    for (let k = 1; k < list.length; k++) {
+      const sub = closeSub(list[k]);
+      const rn = nodesOf(res);
+      const sn = nodesOf(sub);
+      const m = sub.length - 1;
+      let ba = 0;
+      let bq = 0;
+      let bd = Infinity;
+      for (let a = 0; a < rn.length - 1; a++) {
+        for (let q = 0; q < m; q++) {
+          const dx = rn[a][0] - sn[q][0];
+          const dy = rn[a][1] - sn[q][1];
+          const d = dx * dx + dy * dy;
+          if (d < bd) {
+            bd = d;
+            ba = a;
+            bq = q;
+          }
+        }
+      }
+      const P = rn[ba];
+      const Q = sn[bq];
+      const turn = sub.slice(bq + 1).concat(sub.slice(1, bq + 1));
+      const mid = [["L", Q[0], Q[1]]].concat(turn, [["L", P[0], P[1]]]);
+      res = res.slice(0, ba + 1).concat(mid, res.slice(ba + 1));
+    }
+    return [res[0]].concat(res.slice(1), [["Z"]]);
+  }
+
   function parseDoc(text) {
     const doc = new DOMParser().parseFromString(text, "image/svg+xml");
     if (doc.getElementsByTagName("parsererror").length) throw new Error("Kode SVG tidak valid");
@@ -700,6 +761,11 @@
         fixed.push(area === 0 || area > 0 === wantPositive ? sp : reverseSub(sp));
       });
       if (!fixed.length) return;
+      if (fixed.length > 1) {
+        const one = joinSubs(fixed);
+        fixed.length = 0;
+        fixed.push(one);
+      }
       let x0 = Infinity;
       let y0 = Infinity;
       let x1 = -Infinity;

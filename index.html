@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f9fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Ubah PNG jadi SVG, lalu SVG jadi XML yang bisa dibuka di Alight Motion">
+<meta name="author" content="Hanz Dev Official">
+<title>SVG to XML Alight Motion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231b6587'/%3E%3Cpath d='M13 11l-5 5 5 5M19 11l5 5-5 5' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500&family=Roboto+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar shell">
+  <span class="brand">SVG to XML</span>
+  <span class="tag">Alight Motion</span>
+</header>
+
+<main class="shell">
+  <section class="intro">
+    <h1>Gambar ke XML Alight Motion</h1>
+    <p class="lead">Ubah PNG jadi SVG dulu, lalu SVG jadi XML yang bisa dibuka di Alight Motion</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Langkah">
+    <button id="tab-a-btn" class="tab" type="button" role="tab" aria-selected="true" aria-controls="tab-a"><span class="step">1</span>PNG ke SVG</button>
+    <button id="tab-b-btn" class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-b"><span class="step">2</span>SVG ke XML</button>
+  </div>
+
+  <div id="tab-a" class="layout" role="tabpanel" aria-labelledby="tab-a-btn">
+    <section class="panel" aria-labelledby="t-in-title">
+      <div class="head"><h2 id="t-in-title">File gambar</h2></div>
+
+      <label id="t-drop" class="drop">
+        <input id="t-file" class="sr" type="file" accept="image/png,image/jpeg,image/webp">
+        <svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/></svg>
+        <span id="t-drop-title" class="drop-title">Pilih file PNG</span>
+        <span id="t-drop-meta" class="drop-meta">atau seret ke sini</span>
+      </label>
+
+      <div class="options two">
+        <div class="field">
+          <label class="label split" for="t-colors"><span>Jumlah warna</span><output id="t-colors-out" for="t-colors" class="mono">8</output></label>
+          <input id="t-colors" class="range" type="range" min="2" max="32" step="1" value="8">
+        </div>
+        <div class="field">
+          <label class="label split" for="t-detail"><span>Detail</span><output id="t-detail-out" for="t-detail" class="mono">2</output></label>
+          <input id="t-detail" class="range" type="range" min="1" max="5" step="1" value="2">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="t-run" class="btn btn-fill" type="button" disabled>Proses</button>
+        <button id="t-clear" class="btn btn-tonal" type="button">Kosongkan</button>
+      </div>
+      <p id="t-status" class="status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="t-out-title">
+      <div class="head">
+        <h2 id="t-out-title">Hasil SVG</h2>
+        <div class="seg" role="group" aria-label="Pratinjau">
+          <button id="t-view-orig" type="button" aria-pressed="true">Asli</button>
+          <button id="t-view-res" type="button" aria-pressed="false" disabled>Hasil</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <img id="t-preview" class="preview" alt="Pratinjau gambar" hidden>
+        <p id="t-preview-empty" class="empty">Belum ada gambar</p>
+      </div>
+
+      <p id="t-stats" class="stats"></p>
+
+      <pre id="t-box" class="code is-empty" tabindex="0"><code id="t-out">Hasil SVG muncul di sini</code></pre>
+
+      <div class="actions">
+        <button id="t-next" class="btn btn-tonal" type="button" disabled>Lanjut ke XML</button>
+        <button id="t-download" class="btn btn-tonal" type="button" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span>Unduh SVG</span>
+        </button>
+        <button id="t-copy" class="btn btn-tonal" type="button" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          <span id="t-copy-label">Salin</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-b" class="layout" role="tabpanel" aria-labelledby="tab-b-btn" hidden>
+    <section class="panel" aria-labelledby="in-title">
+      <div class="head"><h2 id="in-title">File SVG</h2></div>
+
+      <label id="drop" class="drop">
+        <input id="file" class="sr" type="file" accept=".svg,image/svg+xml">
+        <svg class="icon big" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/></svg>
+        <span id="drop-title" class="drop-title">Pilih file SVG</span>
+        <span id="drop-meta" class="drop-meta">atau seret ke sini</span>
+      </label>
+
+      <label class="field" for="src">
+        <span class="label">Kode SVG</span>
+        <textarea id="src" class="area" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Tempel di sini"></textarea>
+      </label>
+
+      <div class="options">
+        <label class="field" for="width">
+          <span class="label">Lebar kanvas</span>
+          <span class="affix">
+            <input id="width" class="input" type="number" inputmode="numeric" min="1" max="8192" step="1">
+            <span class="unit">px</span>
+          </span>
+        </label>
+        <div class="field">
+          <label class="label split" for="prec"><span>Presisi desimal</span><output id="prec-out" for="prec" class="mono">3</output></label>
+          <input id="prec" class="range" type="range" min="0" max="6" step="1" value="3">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="convert" class="btn btn-fill" type="button">Konversi</button>
+        <button id="clear" class="btn btn-tonal" type="button">Kosongkan</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="out-title">
+      <div class="head">
+        <h2 id="out-title">Hasil</h2>
+        <div class="seg" role="group" aria-label="Pratinjau">
+          <button id="view-orig" type="button" aria-pressed="true">Asli</button>
+          <button id="view-res" type="button" aria-pressed="false" disabled>Hasil</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <img id="preview" class="preview" alt="Pratinjau SVG" hidden>
+        <p id="preview-empty" class="empty">Belum ada SVG</p>
+      </div>
+
+      <p id="stats" class="stats"></p>
+      <ul id="notes" class="notes"></ul>
+
+      <pre id="box" class="code is-empty" tabindex="0"><code id="out">Hasil XML muncul di sini</code></pre>
+
+      <div class="actions">
+        <button id="download" class="btn btn-tonal" type="button" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span>Unduh XML</span>
+        </button>
+        <button id="copy" class="btn btn-tonal" type="button" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          <span id="copy-label">Salin</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot shell">Developer Hanz Dev Official</footer>
+
+<script src="converter.js"></script>
+<script src="tracer.js"></script>
+<script src="app.js"></script>
+<script src="trace-app.js"></script>
+</body>
+</html>
